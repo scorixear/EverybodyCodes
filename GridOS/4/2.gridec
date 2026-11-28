@@ -1,33 +1,76 @@
-HEADS A
+HEADS AB
 
-START * CHECK * R
-CHECK = CHECK * D
-CHECK _ BACKU * R
-CHECK | SHORTBACK * U
+// A starts top-left, B bottom-left.
+// A scans column L, B scans column L+1, in opposite directions.
+START ** START2 ** RR
+START2 ** SCAN1 ** SR
 
-BACKU * BACK * U
-BACK ! BACK * U
-BACK _ CHECK * D
+// SCAN1: A walks down column L, B walks up column L+1
+SCAN1 == SCAN1 ** DU
+SCAN1 |* GO1 ** UL
+SCAN1 =| WAIT1 ** DS
+SCAN1 =_ WAIT1 ** DS
+SCAN1 __ NEXT1 ** RR
+NEXT1 ** NEXT1B ** RR
+NEXT1B ** SCAN2 ** UD
 
-SHORTBACK ! SHORTBACK * U
-SHORTBACK _ SET * D
+// SCAN2: A walks up column L, B walks down column L+1
+SCAN2 == SCAN2 ** UD
+SCAN2 |* GO1 ** UL
+SCAN2 =| WAIT2 ** US
+SCAN2 =_ WAIT2 ** US
+SCAN2 __ NEXT2 ** RR
+NEXT2 ** NEXT2B ** RR
+NEXT2B ** SCAN1 ** DU
 
-SET ! SET F D
-SET _ CLEARBACK * U
+// B stopped (on a | or a gap); A finishes its column
+WAIT1 =* WAIT1 ** DS
+WAIT1 |* GO1 ** UL
+WAIT1 _* GO2 ** RU
+WAIT2 =* WAIT2 ** US
+WAIT2 |* GO1 ** UL
+WAIT2 _* GO1 ** RD
 
-CLEARBACK ! CLEARBACK * U
-CLEARBACK _ RIGHT * D
+// GO1: A climbs to the top, B drops to the bottom of the target column
+GO1 !! GO1 ** UD
+GO1 _! GO1 ** SD
+GO1 !_ GO1 ** US
+GO1 __ ROW1 ** DU
 
+// GO2: A drops to the bottom, B climbs to the top
+GO2 !! GO2 ** DU
+GO2 _! GO2 ** SU
+GO2 !_ GO2 ** DS
+GO2 __ ROW2 ** UD
 
-RIGHT ! REMOVE * R
-RIGHT _ FINISH * U
+// ROW1: A works top-down, B bottom-up. A row whose target cell is | is already done.
+ROW1 == ERASE1 || RR
+ROW1 |= ROW1 ** DS
+ROW1 =| ROW1 ** SU
+ROW1 || ROW1 ** DU
+ROW1 _* STOP ** SS
+ROW1 !_ STOP ** SS
+ERASE1 !! ERASE1 __ RR
+ERASE1 !_ ERASE1 _* RS
+ERASE1 _! ERASE1 *_ SR
+ERASE1 __ BACK1 ** LL
+BACK1 __ BACK1 ** LL
+BACK1 |_ BACK1 ** SL
+BACK1 _| BACK1 ** LS
+BACK1 || ROW1 ** DU
 
-REMOVE ! REMOVE _ R
-REMOVE _ LEFT * L
-
-LEFT F RIGHT * D
-LEFT _ LEFT * L
-
-FINISH ! FINISH | U
-FINISH _ STOP * S
-
+// ROW2: same, but A works bottom-up and B top-down
+ROW2 == ERASE2 || RR
+ROW2 |= ROW2 ** US
+ROW2 =| ROW2 ** SD
+ROW2 || ROW2 ** UD
+ROW2 _* STOP ** SS
+ROW2 !_ STOP ** SS
+ERASE2 !! ERASE2 __ RR
+ERASE2 !_ ERASE2 _* RS
+ERASE2 _! ERASE2 *_ SR
+ERASE2 __ BACK2 ** LL
+BACK2 __ BACK2 ** LL
+BACK2 |_ BACK2 ** SL
+BACK2 _| BACK2 ** LS
+BACK2 || ROW2 ** UD

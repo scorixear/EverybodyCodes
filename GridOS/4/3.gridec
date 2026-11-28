@@ -1,9 +1,52 @@
-HEADS A
+HEADS AB
 
-START * PREPFU * U
-PREPFU * FINAL F D
+// A scans the nails. B rides the # column on the same row as A:
+// B reads # -> A is on a real log (an A '_' is just a short log),
+// B reads _ -> A has left the grid.
 
-FINAL ! FINAL * D
-FINAL _ FPREPBACK F R
-FPREPBACK * FBACK * U
- 
+// Line B up with A on row 0
+START ** UPB ** SU
+UPB #! UPB ** SU
+UPB #_ S0D ** RD
+
+// Stage 0: no | seen yet (snake: down, then up the next column)
+S0D =# S0D ** DD
+S0D |# F1D ** DD
+S0D __ T0U ** RS
+T0U ** S0U ** UU
+S0U =# S0U ** UU
+S0U |# F1U ** UU
+S0U __ T0D ** RS
+T0D ** S0D ** DD
+
+// Shortest found: finish this column, ignoring further | (ties)
+F1D !# F1D ** DD
+F1D __ T1U ** RS
+F1U !# F1U ** UU
+F1U __ T1D ** RS
+
+// Stage 1: look for the next |, skipping the short log's gaps
+T1U ** S1U ** UU
+S1U =# S1U ** UU
+S1U _# S1U ** UU
+S1U |# TOP ** UU
+S1U __ T1D ** RS
+T1D ** S1D ** DD
+S1D =# S1D ** DD
+S1D _# S1D ** DD
+S1D |# TOP ** UU
+S1D __ T1U ** RS
+
+// Second shortest found: climb to the top
+TOP *# TOP ** UU
+TOP *_ ROW ** DD
+
+// Fix each log; gaps (shortest log) and | (already right) are skipped
+ROW =# ERASE |* RS
+ROW |# ROW ** DD
+ROW _# ROW ** DD
+ROW __ STOP ** SS
+ERASE !# ERASE _* RS
+ERASE _# BACK ** LS
+BACK _# BACK ** LS
+BACK |# ROW ** DD
